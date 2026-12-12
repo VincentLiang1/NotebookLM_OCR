@@ -34,7 +34,7 @@ from pathlib import Path
 import pytest
 
 import winkit
-import pdf2ppt_gui_2 as G      # noqa: F401（載得起來本身就是一種驗收）
+import pdf2ppt_gui_2 as G      # noqa: F401  （載得起來本身就是一種驗收）
 from winkit import skin as wskin
 from pdf2ppt import brand
 from winkit import paths

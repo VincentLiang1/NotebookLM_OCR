@@ -39,7 +39,7 @@ from PIL import Image, ImageDraw
 
 # 幾何走共用包（見檔頭「形狀」那一段）。⚠️ **這一行就是 A/B 界線**：右邊那些是
 # 「兩支程式都該一樣」的畫法，左邊留下來的是「這一支要產哪幾張、每一張多大」。
-from winkit.skingen import (SQ_N, SQ_SS, SQ_STEPS,   # noqa: F401（SQ_N 只被文件引用）
+from winkit.skingen import (SQ_N, SQ_SS, SQ_STEPS,   # noqa: F401  （SQ_N 只被文件引用）
                             block, block_elem, pad_right, pill,
                             pill_elem, plate, px, shade)
 from winkit.skingen import pack as _pack

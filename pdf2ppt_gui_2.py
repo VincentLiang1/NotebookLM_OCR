@@ -290,15 +290,6 @@ STATUS_SAMPLES = ("等待選檔", "就緒", "準備中…", "載入 OCR 引擎�
 # 邊框的灰差一階」——肉眼看得到卻查不出來源。
 
 
-def ui_font_family(root: tk.Misc) -> str:
-    """介面要用的字型家族名（挑不到就讓 Tk 用系統預設，不要硬塞不存在的名字）。"""
-    fams = set(tkfont.families(root))
-    for fam in (UI_FONT, UI_FONT_FALLBACK):
-        if fam in fams:
-            return fam
-    return tkfont.nametofont("TkDefaultFont").actual("family")
-
-
 # --------------------------------------------------------------------------- #
 #  皮膚：正圓角底板與 Apple 色票
 # --------------------------------------------------------------------------- #

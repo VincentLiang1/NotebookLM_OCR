@@ -64,6 +64,16 @@ winkit = { path = "../winkit", editable = true }
 # 只會製造麻煩。uv 只負責管依賴與 .venv。
 package = false
 
+# lint（2026-12-12 照共同標準開；`tests/test_lint.py` 把它寫成測試的一條，`uv run pytest` 就會擋）。
+# 只開 pyflakes（F：打錯的名字、沒用到的 import）與語法錯（E9）——使用者 2026-12-12 選的範圍。
+# 第一次開抓到 8 件，其中 2 件是真的：GUI 裡一支搬去共用包後留下的死函式，被呼叫到就 NameError。
+# ⚠️ 工具不進 dev 群組、不進 uv.lock：測試用 `uv run --with` 臨時帶上，版本釘在那支測試裡。
+[tool.ruff]
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["F", "E9"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 # 測試 `import pdf2ppt`／`import tools.compare_pptx` 時要看得到專案根目錄。

@@ -30,7 +30,6 @@
 """
 import importlib
 import re
-import subprocess
 import tomllib
 from pathlib import Path, PurePosixPath, PureWindowsPath
 

@@ -10,14 +10,14 @@
 uv run pytest
 ```
 
-兩支：`tests/test_docs.py`（文件與程式碼的一致性）與 `tests/test_docs_index.py`（指路不得斷掉、`CLAUDE.md` 字元上限）。另有 `tests/test_gui_helpers.py`（GUI 的純函式、皮膚資產、版面欄位）與 `tests/test_paths.py`。
+兩支：`tests/test_docs.py`（文件與程式碼的一致性）與 `tests/test_docs_index.py`（指路不得斷掉、`CLAUDE.md` 字元上限）。另有 `tests/test_gui_helpers.py`（GUI 的純函式、皮膚資產、版面欄位）與 `tests/test_paths.py`；2026-12-12 起再加三支：`tests/test_isolation.py`（測試隔離本身的斷言）、`tests/test_lint.py`（ruff）、`tests/test_mutate.py`（突變工具自己的測試），隔離的做法在 `tests/conftest.py`，三者見第 5 節。
 
 ### 1.1 提交前跑哪一級（使用者 2026-11-17）
 
 | 這次動到的檔 | 跑什麼 | 其他驗證步驟 |
 |---|---|---|
 | **只有**文件：`.md`、圖（`.svg`／`.png`…）、`docs/` 底下的檔 | **文件級**：`uv run pytest tests/test_docs.py tests/test_docs_index.py`（2026-11-17 實測 41 passed、pytest 4.6 秒、含 uv 啟動約 7 秒） | 一律不做：五份 deck 回歸、PowerPoint COM 目視、GUI 截圖、請使用者看畫面、共用包的 `check_downstreams` |
-| 其他任何檔：`pdf2ppt/`、`tests/`、`tools/`、`pdf2ppt_gui_2.py`、`pyproject.toml`、`uv.lock`、`.claude/` 設定、`安裝.bat`／`啟動.vbs`、`pdf2ppt/assets/` 皮膚資產 | **全套**：`uv run pytest`（四支都跑，`skipped` 應為 0） | 照 `CLAUDE.md`「驗證」章與本檔第 2–5 節 |
+| 其他任何檔：`pdf2ppt/`、`tests/`、`tools/`、`pdf2ppt_gui_2.py`、`pyproject.toml`、`uv.lock`、`.claude/` 設定、`安裝.bat`／`啟動.vbs`、`pdf2ppt/assets/` 皮膚資產 | **全套**：`uv run pytest`（全部都跑，`skipped` 應為 0） | 照 `CLAUDE.md`「驗證」章與本檔第 2–5 節 |
 
 - **拿不準就算全套。** 混著動（文件＋一行程式）就是全套。
 - 為什麼文件級只要那兩支：只有它們讀 `.md`（`test_gui_helpers.py` 與 `test_paths.py` 讀的是 `.py` 原始碼、皮膚資產與共用包，文件改動碰不到它們的輸入）。⚠️ 反過來，**改程式時這兩支一樣要跑**——它們守的是「文件寫的數字與程式一致」，程式那一邊動了照樣會紅。
@@ -126,3 +126,21 @@ ls -1   # 強制：目視確認只剩原始碼、設定檔、.bat 與要交付�
 ```
 
 `ls -1` 那步不可省——它才是抓得到「漏掉一個 glob」的那一步。**永遠不要刪要交給使用者驗收的產出 `.pptx`**；臨時檔一律寫到 scratchpad 目錄，不要落在專案裡。
+
+## 5. 故障注入、測試隔離、lint（2026-12-12 照共同標準補）
+
+照 wiki-feeder 那份「測試手法與故障注入」共同標準補的三件事。⚠️ **範圍是使用者 2026-12-12 選的**：只戳已經有測試守著的地方；轉換管線沒有單元測試，它的回歸仍然是第 2 節的五份 deck 逐行對照（`docs/spec/10-驗收準則與測試策略.md` §10.1 的立場不變）。
+
+**故障注入**：`uv run python tools/mutate.py`（`--list` 列清單、`--who M7` 查逃掉的那條實際被誰抓到）。把原始碼故意改壞一處、只跑綁定的測試、確認變紅、逐位元組還原。
+- **什麼時候跑**：補完一批測試、或改了有防線的邏輯之後；不是每次提交都跑。**新增防線時一併加一條突變**，`why` 寫「改壞之後使用者會遇到什麼事」。
+- **四種結果分開報**：RED（抓到）／GREEN（逃掉：先 `--who`，再判斷綁錯、突變沒效、還是真的沒人守→補測試）／BROKEN（跑不起來）／SKIPPED（這台驗不了）。判定只信 junit 逐條結果，不信 exit code。
+- **還原走第 2c 節的第二條路**：改檔前先把原文抄進專案底下 `.claude` 裡的備份資料夾，下次啟動先救回；跑的那一分鐘**不要同時開 GUI 或轉檔**。⚠️ 只改本 repo 的檔，共用包的突變在它自己的 repo。
+- 每跑一輪在下表加一列。
+
+| 日期 | 條數 | RED | GREEN | BROKEN | SKIPPED | 備註 |
+|---|---|---|---|---|---|---|
+| 2026-12-12 | 22 | 22 | 0 | 0 | 0 | 第一輪：全部抓到；首次執行時子行程輸出的編碼雜訊已修 |
+
+**測試隔離**：`tests/conftest.py` 把 `HOME`、`USERPROFILE`（⚠️ Windows 的 `Path.home()` 讀的是它）、`LOCALAPPDATA`、`APPDATA` 都換成暫存資料夾，紀錄檔目錄另外用共用包的覆寫變數導開（紀錄檔在專案的 `logs\` 底下，換家目錄蓋不到它）；`tests/test_isolation.py` 把「真的導開了」寫成會紅的斷言。git 與假遠端不適用：測試與程式都不跑 git。
+
+**lint**：`tests/test_lint.py` 跑 ruff（只開 F 與 E9，使用者選的範圍；設定在 `pyproject.toml`），版本釘在那支測試裡、用 `uv run --with` 臨時帶上，不進 `uv.lock`。⚠️ 刻意留的 import 加 `# noqa: F401  （理由）`，**代碼與全形括號之間要留空白**——黏在一起 ruff 認不得（第一次開時有兩處就是這樣）。型別檢查使用者選不做。

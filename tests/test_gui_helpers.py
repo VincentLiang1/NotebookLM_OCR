@@ -490,7 +490,6 @@ def test_status_words_that_would_stretch_their_column_are_caught():
     assert not missing, f"這些狀態字沒進 STATUS_SAMPLES：{missing}"
     # ⚠️ Tk 一律在函式裡 import（與檔尾那幾支膠囊測試同一個作法）：這個檔其餘的
     # 測試都不必開 Tk，import 提到頂上會讓「開不了 Tk 的機器」整支檔一起紅
-    import tkinter as tk
     from tkinter import font as tkfont
     root = _fresh_tk()
     try:
@@ -520,7 +519,6 @@ def _measure_pills(scale: float, pin_height: bool = True) -> dict:
     需求**（§5.11 驗收 6 的量法）。少了這一步就看不到安全邊界：`reqheight` 平常是
     max(內容, height)，內容就算只差 1px 就要爆，驗收 5 照樣是綠的。
     """
-    import tkinter as tk
     from tkinter import ttk
 
     styles = _pill_styles()

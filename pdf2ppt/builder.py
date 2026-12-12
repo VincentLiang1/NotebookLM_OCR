@@ -450,8 +450,6 @@ class DeckBuilder:
         (measured re-overlap: +0.96px at 24pt, +2.11px at 28pt, +5.6px at
         40pt). Writing the band directly also lets the highlight_removed
         branch (which ignores the ink bounds entirely) be trimmed at all."""
-        import numpy as np
-
         def itop(b):
             return b.style.ink_top_px or b.bbox[1]
 
